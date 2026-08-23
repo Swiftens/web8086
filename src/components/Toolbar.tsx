@@ -100,15 +100,15 @@ export default function Toolbar({ code, onImport }: ToolbarProps) {
 
   return (
     <header
-      className="flex shrink-0 items-center gap-3 px-4 py-2"
+      className="grid grid-cols-2 items-center gap-3 px-4 py-2 sm:flex sm:flex-row sm:items-center sm:gap-3"
       style={{
         background: "var(--clr-toolbar-bg)",
         borderBottom: "1px solid var(--clr-toolbar-border)",
         color: "var(--clr-toolbar-fg)",
       }}
     >
-      {/* ── App branding ── */}
-      <div className="mr-2 flex items-center gap-2 select-none">
+      {/* ── App branding (col 1, row 1) ── */}
+      <div className="flex items-center gap-2 select-none">
         <img
           src="/favicon.svg"
           alt="web8086 logo"
@@ -120,17 +120,15 @@ export default function Toolbar({ code, onImport }: ToolbarProps) {
         </span>
       </div>
 
-      <div className="h-5 w-px shrink-0 bg-white/15" role="separator" />
-
-      {/* ── Action buttons ── */}
+      {/* ── Action buttons (col 2, row 1) ── */}
       <div
-        className="flex flex-wrap items-center gap-1"
+        className="grid grid-cols-2 gap-1 sm:flex sm:flex-wrap sm:items-center sm:gap-1"
         role="toolbar"
         aria-label="Emulator controls"
       >
         <button
           onClick={handleCompile}
-          className="flex cursor-pointer items-center gap-1.5 rounded px-2 py-1 text-xs font-semibold text-white transition-opacity hover:opacity-85 sm:px-3"
+          className="flex cursor-pointer items-center justify-center gap-1.5 rounded px-2 py-1 text-xs font-semibold text-white transition-opacity hover:opacity-85 sm:justify-start sm:px-3"
           style={{ background: "var(--clr-btn-compile)" }}
           title="Compile Assembly"
         >
@@ -141,7 +139,7 @@ export default function Toolbar({ code, onImport }: ToolbarProps) {
         <button
           onClick={handleStep}
           disabled={!isReady && !isRunning}
-          className="flex cursor-pointer items-center gap-1.5 rounded px-2 py-1 text-xs font-semibold text-white transition-opacity hover:opacity-85 disabled:cursor-not-allowed disabled:opacity-40 sm:px-3"
+          className="flex cursor-pointer items-center justify-center gap-1.5 rounded px-2 py-1 text-xs font-semibold text-white transition-opacity hover:opacity-85 disabled:cursor-not-allowed disabled:opacity-40 sm:justify-start sm:px-3"
           style={{ background: "var(--clr-btn-step)" }}
           title="Single Step"
         >
@@ -152,7 +150,7 @@ export default function Toolbar({ code, onImport }: ToolbarProps) {
         <button
           onClick={handleRun}
           disabled={isRunning || (!isReady && cpu.status !== "halted")}
-          className="flex cursor-pointer items-center gap-1.5 rounded px-2 py-1 text-xs font-semibold text-white transition-opacity hover:opacity-85 disabled:cursor-not-allowed disabled:opacity-40 sm:px-3"
+          className="flex cursor-pointer items-center justify-center gap-1.5 rounded px-2 py-1 text-xs font-semibold text-white transition-opacity hover:opacity-85 disabled:cursor-not-allowed disabled:opacity-40 sm:justify-start sm:px-3"
           style={{ background: "var(--clr-btn-run)" }}
           title="Run Program"
         >
@@ -163,7 +161,7 @@ export default function Toolbar({ code, onImport }: ToolbarProps) {
         <button
           onClick={handleStop}
           disabled={!isRunning}
-          className="flex cursor-pointer items-center gap-1.5 rounded px-2 py-1 text-xs font-semibold text-white transition-opacity hover:opacity-85 disabled:cursor-not-allowed disabled:opacity-40 sm:px-3"
+          className="flex cursor-pointer items-center justify-center gap-1.5 rounded px-2 py-1 text-xs font-semibold text-white transition-opacity hover:opacity-85 disabled:cursor-not-allowed disabled:opacity-40 sm:justify-start sm:px-3"
           style={{ background: "var(--clr-btn-stop)" }}
           title="Stop Execution"
         >
@@ -173,7 +171,7 @@ export default function Toolbar({ code, onImport }: ToolbarProps) {
 
         <button
           onClick={handleReset}
-          className="flex cursor-pointer items-center gap-1.5 rounded px-2 py-1 text-xs font-semibold text-white transition-opacity hover:opacity-85 sm:px-3"
+          className="flex cursor-pointer items-center justify-center gap-1.5 rounded px-2 py-1 text-xs font-semibold text-white transition-opacity hover:opacity-85 sm:justify-start sm:px-3"
           style={{ background: "var(--clr-btn-reset)" }}
           title="Reset CPU"
         >
@@ -183,7 +181,7 @@ export default function Toolbar({ code, onImport }: ToolbarProps) {
 
         <button
           onClick={handleImportClick}
-          className="flex cursor-pointer items-center gap-1.5 rounded px-2 py-1 text-xs font-semibold text-white transition-opacity hover:opacity-85 sm:px-3"
+          className="flex cursor-pointer items-center justify-center gap-1.5 rounded px-2 py-1 text-xs font-semibold text-white transition-opacity hover:opacity-85 sm:justify-start sm:px-3"
           style={{ background: "var(--clr-accent)" }}
           title="Import code from .asm file"
         >
@@ -193,7 +191,7 @@ export default function Toolbar({ code, onImport }: ToolbarProps) {
 
         <button
           onClick={handleExport}
-          className="flex cursor-pointer items-center gap-1.5 rounded px-2 py-1 text-xs font-semibold text-white transition-opacity hover:opacity-85 sm:px-3"
+          className="flex cursor-pointer items-center justify-center gap-1.5 rounded px-2 py-1 text-xs font-semibold text-white transition-opacity hover:opacity-85 sm:justify-start sm:px-3"
           style={{ background: "var(--clr-accent)" }}
           title="Export code as .asm file"
         >
@@ -213,11 +211,9 @@ export default function Toolbar({ code, onImport }: ToolbarProps) {
         />
       </div>
 
-      <div className="h-5 w-px shrink-0 bg-white/15" role="separator" />
-
-      {/* ── Speed slider ── */}
+      {/* ── Speed slider (row 2, spans both columns) ── */}
       <div
-        className="flex items-center gap-1.5 text-xs"
+        className="col-span-2 flex items-center gap-1.5 text-xs sm:flex-none sm:items-center sm:gap-1.5"
         aria-label="Execution speed"
       >
         <span
@@ -232,7 +228,7 @@ export default function Toolbar({ code, onImport }: ToolbarProps) {
           max={10}
           value={speed}
           onChange={(e) => setSpeed(Number(e.target.value))}
-          className="h-1.5 w-16 cursor-pointer accent-blue-400 sm:w-24"
+          className="h-1.5 w-full flex-1 cursor-pointer accent-blue-400 sm:w-24 sm:flex-none"
           aria-label="Speed"
         />
         <span
@@ -246,8 +242,8 @@ export default function Toolbar({ code, onImport }: ToolbarProps) {
         </span>
       </div>
 
-      {/* ── Status badge (right-aligned) ── */}
-      <div className="ml-auto flex items-center gap-2">
+      {/* ── Status (row 3, spans both columns) ── */}
+      <div className="col-span-2 flex items-center gap-2 sm:ml-auto sm:flex-none">
         {cpu.cycleCount > 0 && (
           <span
             className="text-[11px] opacity-70"

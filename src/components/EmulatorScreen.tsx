@@ -120,9 +120,16 @@ export default function EmulatorScreen() {
   const { cpu, tick } = useCPU();
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const wrapRef = useRef<HTMLDivElement>(null);
+  const mobileInputRef = useRef<HTMLInputElement>(null);
   const [messagesOpen, setMessagesOpen] = useState(false);
   const [focused, setFocused] = useState(false);
   const [blinkOn, setBlinkOn] = useState(true);
+
+  // Detect touch devices to decide whether to show the mobile input overlay
+  const isTouchDevice = useRef(
+    typeof window !== "undefined" &&
+      ("ontouchstart" in window || navigator.maxTouchPoints > 0),
+  ).current;
 
   // Keyboard capture while focused
   useEffect(() => {
@@ -179,6 +186,42 @@ export default function EmulatorScreen() {
     observer.observe(wrap);
     return () => observer.disconnect();
   }, [cpu, blinkOn]);
+
+  // Mobile keyboard handling
+  const handleMobileInput = (event: React.FormEvent<HTMLInputElement>) => {
+    const input = event.currentTarget;
+    const value = input.value;
+    for (const ch of value) {
+      if (ch === "\n") {
+        cpu.pushKeyEvent("Enter");
+      } else if (ch === "\b") {
+        cpu.pushKeyEvent("Backspace");
+      } else {
+        cpu.pushKeyEvent(ch);
+      }
+    }
+    input.value = "";
+  };
+
+  const handleMobileKeyDown = (
+    event: React.KeyboardEvent<HTMLInputElement>,
+  ) => {
+    if (event.key === "Enter") {
+      event.preventDefault();
+      cpu.pushKeyEvent("Enter");
+      event.currentTarget.value = "";
+    } else if (event.key === "Backspace") {
+      event.preventDefault();
+      cpu.pushKeyEvent("Backspace");
+      event.currentTarget.value = "";
+    }
+  };
+
+  const handleScreenTap = () => {
+    if (isTouchDevice) {
+      mobileInputRef.current?.focus();
+    }
+  };
 
   const aspect = cpu.screen.isTextMode
     ? `${cpu.screen.cols * 8} / ${cpu.screen.rows * 16}`
@@ -260,6 +303,7 @@ export default function EmulatorScreen() {
         onContextMenu={(e) => e.preventDefault()}
         onFocus={() => setFocused(true)}
         onBlur={() => setFocused(false)}
+        onClick={handleScreenTap}
       >
         <canvas
           ref={canvasRef}
@@ -288,10 +332,30 @@ export default function EmulatorScreen() {
               fontFamily: "var(--font-mono)",
             }}
           >
-            Click to enable keyboard / mouse
+            {isTouchDevice
+              ? "Tap to open keyboard"
+              : "Click to enable keyboard / mouse"}
           </div>
         )}
       </div>
+
+      {/* ── Hidden input for mobile keyboard capture ── */}
+      {isTouchDevice && (
+        <input
+          ref={mobileInputRef}
+          type="text"
+          autoCapitalize="off"
+          autoComplete="off"
+          autoCorrect="off"
+          spellCheck={false}
+          onInput={handleMobileInput}
+          onKeyDown={handleMobileKeyDown}
+          className="pointer-events-none absolute h-px w-px overflow-hidden p-0 opacity-0"
+          style={{ position: "fixed", left: "-9999px", top: 0 }}
+          aria-hidden="true"
+          tabIndex={-1}
+        />
+      )}
 
       {/* ── Collapsible diagnostics strip ── */}
       {messagesOpen && (
