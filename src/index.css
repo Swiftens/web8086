@@ -1,0 +1,88 @@
+@import "tailwindcss";
+
+/* ═══════════════════════════════════════════════
+   web8086 — Design Tokens (Light Theme)
+   Swap these variables to change the entire theme.
+   ═══════════════════════════════════════════════ */
+:root {
+  /* ── Application background ─────────────────── */
+  --clr-bg: #c8c8c8; /* outer shell / padding area   */
+
+  /* ── Panel / card surfaces ──────────────────── */
+  --clr-surface: #e6e6e6; /* panel background              */
+  --clr-surface-raised: #f2f2f0; /* elevated areas (editor, etc.) */
+
+  /* ── Toolbar ────────────────────────────────── */
+  --clr-toolbar-bg: #3c3c3c; /* toolbar bar fill              */
+  --clr-toolbar-fg: #e0e0e0; /* toolbar text / icons          */
+  --clr-toolbar-border: #222222; /* toolbar bottom border         */
+
+  /* ── Borders ────────────────────────────────── */
+  --clr-border: #a8a8a8; /* outer panel borders           */
+  --clr-border-inner: #d2d2d2; /* inner cell / divider borders  */
+
+  /* ── Typography ─────────────────────────────── */
+  --clr-text: #1a1a1a; /* primary text                  */
+  --clr-text-dim: #4a4a4a; /* secondary text                */
+  --clr-text-muted: #888888; /* placeholder / meta text       */
+
+  /* ── Code editor ────────────────────────────── */
+  --clr-editor-bg: #f4f4f2; /* textarea background           */
+  --clr-gutter-bg: #e4e4e0; /* line-number gutter            */
+  --clr-gutter-text: #787870; /* line number colour            */
+
+  /* ── Toolbar action buttons ─────────────────── */
+  --clr-btn-compile: #2563eb;
+  --clr-btn-step: #0891b2;
+  --clr-btn-run: #16a34a;
+  --clr-btn-stop: #dc2626;
+  --clr-btn-reset: #7c3aed;
+
+  /* ── Status / alert colours ─────────────────── */
+  --clr-success: #15803d;
+  --clr-success-bg: #dcfce7;
+  --clr-error: #b91c1c;
+  --clr-error-bg: #fee2e2;
+  --clr-warning: #b45309;
+  --clr-warning-bg: #fef9c3;
+
+  /* ── Registers panel ────────────────────────── */
+  --clr-reg-value-bg: #ffffff; /* register value box fill       */
+  --clr-reg-changed: #fef9c3; /* highlight on value change     */
+
+  /* ── Output console ─────────────────────────── */
+  --clr-console-bg: #1e1e1e; /* terminal pane background      */
+  --clr-console-fg: #d4d4d4; /* terminal default text         */
+  --clr-console-prompt: #4ade80; /* terminal prompt colour        */
+
+  /* ── Interactive accent ─────────────────────── */
+  --clr-accent: #2563eb;
+  --clr-accent-hover: #1d4ed8;
+  --clr-accent-fg: #ffffff;
+
+  /* ── Monospace font stack ───────────────────── */
+  --font-mono: Consolas, Monaco, "Courier New", monospace;
+
+  /* ── Emulator screen font (CP437-capable) ───── */
+  --font-screen:
+    "Terminal", "Consolas", "Liberation Mono", "Courier New", monospace;
+}
+
+/* Base reset */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family:
+    system-ui,
+    -apple-system,
+    BlinkMacSystemFont,
+    "Segoe UI",
+    sans-serif;
+  background: var(--clr-bg);
+  color: var(--clr-text);
+}
