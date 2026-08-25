@@ -6,9 +6,11 @@ interface ToolbarProps {
   onImport: (code: string) => void;
 }
 
+const STEP_DELAYS = [0, 1, 100, 200, 300, 400];
+
 export default function Toolbar({ code, onImport }: ToolbarProps) {
   const { cpu } = useCPU();
-  const [speed, setSpeed] = useState(5);
+  const [speedIndex, setSpeedIndex] = useState(0);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   const isRunning = cpu.status === "running";
@@ -23,7 +25,7 @@ export default function Toolbar({ code, onImport }: ToolbarProps) {
   };
 
   const handleRun = () => {
-    cpu.run(speed);
+    cpu.run(STEP_DELAYS[speedIndex]);
   };
 
   const handleStop = () => {
@@ -224,21 +226,26 @@ export default function Toolbar({ code, onImport }: ToolbarProps) {
         </span>
         <input
           type="range"
-          min={1}
-          max={10}
-          value={speed}
-          onChange={(e) => setSpeed(Number(e.target.value))}
+          min={0}
+          max={STEP_DELAYS.length - 1}
+          step={1}
+          value={speedIndex}
+          onChange={(e) => {
+            const idx = Number(e.target.value);
+            setSpeedIndex(idx);
+            cpu.setStepDelay(STEP_DELAYS[idx]);
+          }}
           className="h-1.5 w-full flex-1 cursor-pointer accent-blue-400 sm:w-24 sm:flex-none"
           aria-label="Speed"
         />
         <span
-          className="w-4 text-center font-mono text-xs"
+          className="w-10 text-center font-mono text-xs"
           style={{
             color: "var(--clr-toolbar-fg)",
             fontFamily: "var(--font-mono)",
           }}
         >
-          {speed}
+          {STEP_DELAYS[speedIndex]}ms
         </span>
       </div>
 

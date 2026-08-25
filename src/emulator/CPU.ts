@@ -51,6 +51,8 @@ export class CPU {
   private _listeners: Set<CPUListener> = new Set();
   private _runTimer: number | null = null;
   private _cycleCount: number = 0;
+  /** Delay (ms) between run-loop steps; 0 = run as fast as possible */
+  private _stepDelay: number = 0;
   private _modifiedRegisters: Set<string> = new Set();
   private _ports: Map<number, number> = new Map();
   /** Suspended because an input function is waiting for a keystroke */
@@ -103,6 +105,9 @@ export class CPU {
   public get cycleCount(): number {
     return this._cycleCount;
   }
+  public get stepDelay(): number {
+    return this._stepDelay;
+  }
   public get modifiedRegisters(): Set<string> {
     return this._modifiedRegisters;
   }
@@ -135,7 +140,18 @@ export class CPU {
     this.notify();
   }
 
-  /** Update virtual mouse position over the screen */
+  /**
+   * Set the delay (ms) between run-loop steps. When running, the pending
+   * timer is rescheduled so the new delay takes effect immediately.
+   */
+  public setStepDelay(delayMs: number): void {
+    this._stepDelay = Math.max(0, delayMs);
+    if (this._status === "running" && !this._awaitingKey) {
+      this.scheduleNextStep(this._stepDelay);
+    }
+  }
+
+  /** Update the virtual mouse position over the screen */
   public setMousePosition(x: number, y: number): void {
     this.mouse.setPosition(x, y);
   }
@@ -453,7 +469,7 @@ export class CPU {
     }
   }
 
-  public run(speedLevel: number = 5): void {
+  public run(stepDelayMs: number = 0): void {
     if (!this._program) {
       this._messages.push("Compile code before running.");
       this.notify();
@@ -464,12 +480,9 @@ export class CPU {
       this.reset();
     }
 
+    this._stepDelay = Math.max(0, stepDelayMs);
     this._status = "running";
     this.notify();
-
-    // Map speed 1-10 to delay in ms (1 = 500ms, 10 = 10ms)
-    const delay = Math.max(10, 500 - (speedLevel - 1) * 50);
-    void delay;
 
     const executeCycle = () => {
       if (this._status !== "running" || this._awaitingKey) return;
@@ -489,15 +502,16 @@ export class CPU {
 
       const hasNext = this.step();
       if (hasNext && this._status === "running" && !this._awaitingKey) {
-        this.scheduleNextStep(delay);
+        this.scheduleNextStep(this._stepDelay);
       }
     };
 
     executeCycle();
   }
 
-  /** Schedule the next run-loop cycle after `delayMs` */
-  private scheduleNextStep(delayMs: number): void {
+  /** Schedule the next run-loop cycle after `delayMs` (defaults to step delay) */
+  private scheduleNextStep(delayMs?: number): void {
+    const delay = delayMs ?? this._stepDelay;
     if (this._runTimer !== null) {
       clearTimeout(this._runTimer);
     }
@@ -505,12 +519,11 @@ export class CPU {
       this._runTimer = null;
       if (this._status !== "running" || this._awaitingKey) return;
       // Re-enter the run loop's pacing logic
-      this.runContinue(delayMs);
-    }, delayMs);
+      this.runContinue();
+    }, delay);
   }
 
-  private runContinue(speedLevel: number): void {
-    const delay = Math.max(10, 500 - (speedLevel - 1) * 50);
+  private runContinue(): void {
     const executeCycle = () => {
       if (this._status !== "running" || this._awaitingKey) return;
 
@@ -528,7 +541,7 @@ export class CPU {
 
       const hasNext = this.step();
       if (hasNext && this._status === "running" && !this._awaitingKey) {
-        this.scheduleNextStep(delay);
+        this.scheduleNextStep(this._stepDelay);
       }
     };
     executeCycle();
