@@ -1,6 +1,6 @@
 # web8086
 
-A browser-based **Intel 8086 Assembly Emulator / Learning IDE** built with React 19, TypeScript, Vite, and Tailwind CSS v4.
+A browser-based **Intel 8086 Assembly Emulator / Learning IDE** built with React 19, TypeScript, Vite, and Tailwind CSS v4 created with Claude Code
 
 Write 8086 assembly in the editor, compile it, then step through or run it while watching registers, flags, memory, and console output update live — a mini emu8086-style tool for learning x86 assembly fundamentals.
 
